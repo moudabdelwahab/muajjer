@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <title>التحقق من الفواتير</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --t1: #02B7A1;
+        --t2: #02A698;
+        --t3: #028F8A;
+        --t4: #017B7D;
+        --t5: #01676E;
+        --bg: #F2F9F8;
+        --surface: #FFFFFF;
+        --surface-2: #EAF6F4;
+        --ink: #0C2B2D;
+        --ink-2: #3D5A5C;
+        --ink-3: #6B878A;
+        --line: #D5EAE7;
+        --danger: #B3261E;
+        --danger-bg: #FDECEA;
+        --ok-bg: #E3F5F1;
+        --warn-bg: #FFF4DE;
+        --warn-ink: #7A5410;
+        --shadow: 0 10px 34px rgba(1, 103, 110, .10);
+        --radius: 14px;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #06272A;
+          --surface: #0A3236;
+          --surface-2: #0E3D41;
+          --ink: #F2FBFA;
+          --ink-2: #C4DDDA;
+          --ink-3: #93B5B2;
+          --line: #17545A;
+          --danger: #FFB4AB;
+          --danger-bg: #4A1D1A;
+          --ok-bg: #0E3D41;
+          --warn-bg: #453311;
+          --warn-ink: #F5CE7A;
+          --shadow: 0 10px 34px rgba(0, 0, 0, .35);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input, select { font: inherit; }
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 44px; }
+      .hidden { display: none !important; }
+      .num { font-variant-numeric: tabular-nums; letter-spacing: .1px; }
+
+      /* ---------- Login ---------- */
+      .login-wrap {
+        min-height: 100dvh;
+        display: flex; align-items: center; justify-content: center;
+        padding: 24px 16px;
+        background:
+          radial-gradient(560px 340px at 85% -60px, rgba(2,183,161,.20), transparent 65%),
+          radial-gradient(520px 320px at 8% 108%, rgba(2,143,138,.16), transparent 65%),
+          var(--bg);
+      }
+      .login-card {
+        width: 100%; max-width: 430px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 34px 30px 28px;
+      }
+      .brand-mark {
+        width: 58px; height: 58px; border-radius: 16px;
+        background: #fff;
+        border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        margin-bottom: 18px;
+        padding: 7px;
+      }
+      .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .login-card h1 { font-size: 26px; margin: 0 0 6px; font-weight: 700; }
+      .login-card .sub { color: var(--ink-2); margin: 0 0 24px; font-size: 15px; }
+      .field { margin-bottom: 16px; }
+      .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 7px; }
+      .field input {
+        width: 100%; padding: 11px 14px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink);
+      }
+      .field input:focus { outline: 2px solid var(--t2); outline-offset: 1px; border-color: var(--t2); }
+      .pass-row { position: relative; }
+      .pass-row input { padding-left: 48px; }
+      .eye-btn {
+        position: absolute; left: 4px; top: 50%; transform: translateY(-50%);
+        background: none; border: 0; cursor: pointer; color: var(--ink-3);
+        width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+        border-radius: 8px;
+      }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border: 0; cursor: pointer; border-radius: 10px;
+        padding: 10px 20px; font-weight: 600; font-size: 15px;
+        transition: filter .15s ease, background .15s ease;
+        text-decoration: none;
+      }
+      .btn:active { filter: brightness(.94); }
+      .btn:disabled { opacity: .55; cursor: wait; }
+      .btn-primary { background: linear-gradient(135deg, var(--t2), var(--t4)); color: #fff; width: 100%; }
+      .btn-ghost { background: var(--surface-2); color: var(--t5); }
+      @media (prefers-color-scheme: dark) { .btn-ghost { color: var(--ink); } }
+      .btn-outline { background: transparent; border: 1.5px solid var(--line); color: var(--ink); }
+      .link-btn {
+        background: none; border: 0; color: var(--t4); cursor: pointer;
+        font-size: 14px; font-weight: 600; padding: 8px 4px; min-height: 40px;
+      }
+      @media (prefers-color-scheme: dark) { .link-btn { color: var(--t1); } }
+      .login-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+      .alert {
+        border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px;
+        display: flex; gap: 9px; align-items: flex-start;
+      }
+      .alert svg { flex: 0 0 auto; margin-top: 2px; }
+      .alert-error { background: var(--danger-bg); color: var(--danger); }
+      .alert-ok { background: var(--ok-bg); color: var(--t5); }
+      @media (prefers-color-scheme: dark) { .alert-ok { color: var(--t1); } }
+      .spinner {
+        width: 18px; height: 18px; border-radius: 50%;
+        border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
+        animation: spin .7s linear infinite; flex: 0 0 auto;
+      }
+      .spinner.dark { border-color: rgba(2,143,138,.25); border-top-color: var(--t3); }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+      /* ---------- App shell ---------- */
+      .app-wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 56px; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        flex-wrap: wrap; margin-bottom: 18px;
+      }
+      .who { display: flex; align-items: center; gap: 11px; min-width: 0; }
+      .avatar {
+        width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
+        background: linear-gradient(140deg, var(--t1), var(--t5)); color: #fff;
+        display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
+      }
+      .who .email { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52vw; }
+      .who .role { color: var(--ink-3); font-size: 13px; }
+      .tabs {
+        display: flex; gap: 6px; background: var(--surface);
+        border: 1px solid var(--line); border-radius: 14px; padding: 6px;
+        margin-bottom: 22px; overflow-x: auto;
+      }
+      .tab {
+        flex: 1 1 0; white-space: nowrap; border: 0; cursor: pointer;
+        background: transparent; color: var(--ink-2); font-weight: 600; font-size: 15px;
+        border-radius: 9px; padding: 10px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .tab svg { width: 19px; height: 19px; }
+      .tab.active { background: linear-gradient(135deg, var(--t2), var(--t4)); color: #fff; }
+      .panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 24px 22px;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 21px; }
+      .panel .desc { color: var(--ink-2); margin: 0 0 20px; font-size: 14.5px; }
+      .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .search-row input {
+        flex: 1 1 240px; padding: 11px 14px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink);
+      }
+      .search-row input:focus { outline: 2px solid var(--t2); outline-offset: 1px; border-color: var(--t2); }
+      .search-row .btn { width: auto; flex: 0 0 auto; }
+
+      /* ---------- Result / records ---------- */
+      .verdict {
+        margin-top: 22px; border-radius: 12px; padding: 18px;
+        display: flex; gap: 13px; align-items: flex-start;
+      }
+      .verdict.ok { background: var(--ok-bg); }
+      .verdict.bad { background: var(--danger-bg); }
+      .verdict.warn { background: var(--warn-bg); color: var(--warn-ink); }
+      .verdict svg { flex: 0 0 auto; margin-top: 2px; }
+      .verdict .vt { font-weight: 700; font-size: 16.5px; margin-bottom: 2px; }
+      .verdict .vd { font-size: 14px; color: var(--ink-2); }
+      .verdict.bad .vd { color: inherit; opacity: .85; }
+      .details {
+        margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+      }
+      .details dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+      .details .cell { padding: 13px 16px; border-bottom: 1px solid var(--line); }
+      .details .cell:nth-child(odd) { border-left: 1px solid var(--line); }
+      .details dt { color: var(--ink-3); font-size: 12.5px; margin-bottom: 2px; }
+      .details dd { margin: 0; font-weight: 600; font-size: 15px; word-break: break-word; }
+      .details .cell.wide { grid-column: 1 / -1; border-left: 0; }
+      @media (max-width: 560px) { .details dl { grid-template-columns: 1fr; } .details .cell { border-left: 0 !important; } }
+      .badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 13px; font-weight: 700; padding: 3px 11px; border-radius: 999px;
+      }
+      .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+      .badge-confirmed { background: var(--ok-bg); color: var(--t4); }
+      @media (prefers-color-scheme: dark) { .badge-confirmed { color: var(--t1); } }
+      .badge-detected { background: var(--warn-bg); color: var(--warn-ink); }
+      .badge-rejected { background: var(--danger-bg); color: var(--danger); }
+      .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+      .actions-row .btn { width: auto; }
+
+      .rec-list { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+      .rec {
+        border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        background: var(--surface);
+      }
+      .rec .main { flex: 1 1 230px; min-width: 0; }
+      .rec .rno { font-weight: 700; font-size: 16px; }
+      .rec .meta { color: var(--ink-3); font-size: 13.5px; }
+      .rec .amt { font-weight: 700; font-size: 17px; color: var(--t5); white-space: nowrap; }
+      @media (prefers-color-scheme: dark) { .rec .amt { color: var(--t1); } }
+      .rec .btn { flex: 0 0 auto; }
+
+      .empty {
+        text-align: center; padding: 44px 18px 36px; color: var(--ink-2);
+      }
+      .empty .ic {
+        width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
+        background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--t3);
+      }
+      .empty h3 { margin: 0 0 6px; color: var(--ink); font-size: 18px; }
+      .empty p { margin: 0 auto; max-width: 430px; font-size: 14.5px; }
+      .loading-box { display: flex; align-items: center; gap: 12px; padding: 30px 6px; color: var(--ink-2); }
+
+      /* ---------- Report ---------- */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+      @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+      .stat {
+        background: var(--surface-2); border-radius: 12px; padding: 16px;
+      }
+      .stat .v { font-size: 24px; font-weight: 700; line-height: 1.3; }
+      .stat .k { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+      .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+      table { border-collapse: collapse; width: 100%; min-width: 620px; }
+      th, td { padding: 11px 14px; text-align: right; font-size: 14px; border-bottom: 1px solid var(--line); }
+      th { background: var(--surface-2); font-weight: 700; font-size: 13px; color: var(--ink-2); }
+      tr:last-child td { border-bottom: 0; }
+      .rep-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 22px 0 12px; }
+      .rep-head h3 { margin: 0; font-size: 17px; }
+      .rep-head .btn { width: auto; }
+      .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 6px; }
+      .filter-row .field { margin: 0; flex: 0 1 210px; }
+      .filter-row select {
+        width: 100%; padding: 10px 12px; border: 1.5px solid var(--line);
+        border-radius: 10px; background: var(--surface); color: var(--ink);
+      }
+      .toast {
+        position: fixed; bottom: 20px; right: 50%; transform: translateX(50%);
+        background: var(--t5); color: #fff; padding: 12px 20px; border-radius: 10px;
+        font-size: 14.5px; font-weight: 600; box-shadow: var(--shadow); z-index: 50;
+        max-width: min(92vw, 480px); text-align: center;
+      }
+
+      /* ---------- Landing ---------- */
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      .landing-wrap {
+        min-height: 100dvh;
+        background:
+          radial-gradient(620px 360px at 88% -70px, rgba(2,183,161,.18), transparent 65%),
+          radial-gradient(560px 340px at 4% 30%, rgba(2,143,138,.10), transparent 65%),
+          var(--bg);
+      }
+      .landing-inner { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+      .landing-nav {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        flex-wrap: wrap; padding-top: 18px; padding-bottom: 6px;
+      }
+      .landing-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+      .landing-brand .brand-mark { width: 46px; height: 46px; border-radius: 13px; margin: 0; flex: 0 0 auto; padding: 5px; }
+      .landing-brand .bname { font-weight: 700; font-size: 20px; line-height: 1.25; }
+      .landing-brand .bsub { color: var(--ink-3); font-size: 12.5px; line-height: 1.3; }
+      .landing-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      .landing-links a {
+        color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 14.5px;
+        padding: 9px 12px; border-radius: 9px; min-height: 44px; display: inline-flex; align-items: center;
+      }
+      .landing-links a:hover { background: var(--surface-2); color: var(--ink); }
+      .landing-links .btn { width: auto; margin-inline-start: 6px; }
+      .hero {
+        display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center;
+        padding: 38px 0 54px;
+      }
+      .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line); color: var(--t4);
+        font-size: 13.5px; font-weight: 700; padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
+      }
+      @media (prefers-color-scheme: dark) { .hero-badge { color: var(--t1); } }
+      .hero-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--t1); }
+      .hero h1 { font-size: clamp(29px, 4.6vw, 45px); line-height: 1.3; margin: 0 0 14px; font-weight: 700; }
+      .hero h1 .accent { color: var(--t3); }
+      .hero .lead { color: var(--ink-2); font-size: clamp(15.5px, 2vw, 17.5px); margin: 0 0 24px; max-width: 34em; }
+      .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+      .hero-ctas .btn { width: auto; padding: 12px 24px; font-size: 15.5px; }
+      .hero-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+      .hero-points li { display: flex; gap: 9px; align-items: flex-start; color: var(--ink-2); font-size: 14.5px; }
+      .hero-points svg { flex: 0 0 auto; margin-top: 3px; color: var(--t3); }
+      .hero-points strong { color: var(--ink); }
+
+      .mock { width: 100%; max-width: 480px; margin-inline: auto; }
+      .mock-main {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 20px;
+      }
+      .mock-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+      .mock-head .mt { font-weight: 700; font-size: 15.5px; }
+      .mock-head .ms { color: var(--ink-3); font-size: 12.5px; }
+      .mock-live { font-size: 12px; font-weight: 700; color: var(--t4); background: var(--ok-bg); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+      @media (prefers-color-scheme: dark) { .mock-live { color: var(--t1); } }
+      .mock-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+      .mock-stat { background: var(--surface-2); border-radius: 11px; padding: 12px; }
+      .mock-stat .k { color: var(--ink-2); font-size: 11.5px; margin-bottom: 7px; }
+      .bar { height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; }
+      .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--t1), var(--t4)); }
+      .mock-row {
+        display: flex; align-items: center; gap: 11px;
+        border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; margin-top: 9px;
+      }
+      .mock-row .ic {
+        width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto;
+        background: var(--surface-2); color: var(--t3);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .mock-row .ic svg { width: 19px; height: 19px; }
+      .mock-row .rt { font-weight: 600; font-size: 13.5px; line-height: 1.4; }
+      .mock-row .rs { color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+      .mock-row .bar { flex: 1 1 70px; }
+      .mock-receipt {
+        margin-top: 14px; background: var(--surface); border: 1.5px dashed var(--t2); border-radius: 16px;
+        padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+      }
+      .mock-receipt .qr {
+        width: 62px; height: 62px; flex: 0 0 auto; border-radius: 10px; background: var(--surface-2);
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 9px;
+      }
+      .mock-receipt .qr i { background: var(--t5); border-radius: 2px; }
+      .mock-receipt .qr i.off { background: transparent; }
+      @media (prefers-color-scheme: dark) { .mock-receipt .qr i { background: var(--t1); } .mock-receipt .qr i.off { background: transparent; } }
+      .mock-receipt .qt { font-weight: 700; font-size: 15px; }
+      .mock-receipt .qs { color: var(--ink-2); font-size: 13px; }
+
+      .landing-section { padding: 10px 0 52px; }
+      .landing-section h2 { font-size: clamp(23px, 3.4vw, 29px); margin: 0 0 8px; }
+      .landing-section .sec-desc { color: var(--ink-2); margin: 0 0 24px; max-width: 44em; font-size: 15.5px; }
+      .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .feature {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px 18px;
+      }
+      .feature .fic {
+        width: 46px; height: 46px; border-radius: 12px; background: var(--surface-2); color: var(--t3);
+        display: flex; align-items: center; justify-content: center; margin-bottom: 13px;
+      }
+      .feature .fic svg { width: 23px; height: 23px; }
+      .feature h3 { margin: 0 0 6px; font-size: 16.5px; }
+      .feature p { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+      .integration {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 30px 28px;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start;
+      }
+      .integration h2 { margin-top: 0; }
+      .integration .sec-desc { margin-bottom: 18px; }
+      .int-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+      .int-points li { display: flex; gap: 9px; align-items: flex-start; font-size: 14.5px; color: var(--ink-2); }
+      .int-points svg { flex: 0 0 auto; margin-top: 3px; color: var(--t3); }
+      .int-points strong { color: var(--ink); }
+      .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; counter-reset: step; }
+      .steps li { display: flex; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+      .steps li:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .steps li:first-child { padding-top: 2px; }
+      .steps .n {
+        width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto;
+        background: linear-gradient(140deg, var(--t1), var(--t5)); color: #fff;
+        display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+      }
+      .steps .st { font-weight: 700; font-size: 15px; }
+      .steps .sd { color: var(--ink-2); font-size: 13.5px; }
+
+      .verify-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+      .verify-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 18px; }
+      .verify-card h3 { margin: 0 0 6px; font-size: 16.5px; display: flex; align-items: center; gap: 9px; }
+      .verify-card h3 svg { color: var(--t3); flex: 0 0 auto; }
+      .verify-card p { margin: 0; color: var(--ink-2); font-size: 14px; }
+      .landing-cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .landing-cta-row .btn { width: auto; padding: 12px 24px; }
+      .landing-foot {
+        border-top: 1px solid var(--line); padding: 22px 0 30px; margin-top: 6px;
+        color: var(--ink-3); font-size: 13.5px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        align-items: center;
+      }
+      .foot-brand { display: inline-flex; align-items: center; gap: 9px; }
+      .foot-logo {
+        width: 32px; height: 32px; object-fit: contain; flex: 0 0 auto;
+        background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 4px;
+      }
+
+      /* ---------- Responsive: كل الشاشات ---------- */
+      @media (max-width: 1020px) {
+        .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 920px) {
+        .hero { grid-template-columns: 1fr; gap: 30px; padding: 28px 0 44px; }
+        .hero .lead { max-width: none; }
+        .integration { grid-template-columns: 1fr; gap: 8px; padding: 24px 20px; }
+        .verify-cards { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 640px) {
+        .landing-inner { padding: 0 14px; }
+        .landing-nav { padding-top: 12px; }
+        .landing-links a { padding: 8px 8px; font-size: 13.5px; }
+        .landing-links .btn { padding: 9px 16px; }
+        .hero-ctas .btn, .landing-cta-row .btn { flex: 1 1 100%; }
+        .mock-stats { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        .mock-stat { padding: 9px; }
+        .mock-receipt { padding: 13px 14px; }
+        .feature-grid { grid-template-columns: 1fr; }
+        .landing-foot { flex-direction: column; gap: 4px; }
+
+        .app-wrap { padding: 14px 10px 44px; }
+        .panel { padding: 19px 15px; }
+        .panel h2 { font-size: 19px; }
+        .login-wrap { padding: 16px 12px; align-items: flex-start; }
+        .login-card { padding: 26px 20px 22px; border-radius: 16px; }
+        .login-card h1 { font-size: 23px; }
+        .topbar { align-items: flex-start; }
+        .who .email { max-width: 44vw; }
+        .topbar .btn { padding: 9px 14px; font-size: 14px; }
+        .tabs { flex-wrap: wrap; overflow-x: visible; gap: 5px; padding: 5px; }
+        .tab { flex: 1 1 30%; font-size: 13.5px; padding: 9px 6px; gap: 6px; }
+        .tab svg { width: 16px; height: 16px; }
+        .search-row .btn { flex: 1 1 100%; }
+        .search-row input { flex: 1 1 100%; }
+        .actions-row .btn { flex: 1 1 100%; }
+        .rec { padding: 14px; gap: 10px; }
+        .rec .main { flex: 1 1 100%; }
+        .rec .btn { flex: 1 1 auto; }
+        .stats { gap: 9px; }
+        .stat { padding: 13px; }
+        .stat .v { font-size: 20px; }
+        .filter-row .field { flex: 1 1 100%; }
+        .rep-head .btn { flex: 1 1 100%; }
+
+        /* الجداول تتحول لبطاقات مكدّسة بدل التمرير الأفقي */
+        .table-scroll { overflow-x: visible; border: 0; border-radius: 0; }
+        .table-scroll table { min-width: 0; }
+        .table-scroll table, .table-scroll tbody, .table-scroll tr, .table-scroll td { display: block; width: 100%; }
+        .table-scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .table-scroll tr {
+          border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px;
+          margin-bottom: 12px; background: var(--surface);
+        }
+        .table-scroll td {
+          display: flex; align-items: center; justify-content: space-between; gap: 14px;
+          border-bottom: 1px solid var(--line); padding: 9px 0; text-align: left;
+        }
+        .table-scroll tr td:last-child { border-bottom: 0; }
+        .table-scroll td::before {
+          content: attr(data-label); font-weight: 700; font-size: 12.5px; color: var(--ink-2); flex: 0 0 auto;
+        }
+      }
+      @media (max-width: 380px) {
+        .mock-stats { grid-template-columns: 1fr; }
+        .tab { flex: 1 1 100%; }
+        .who .email { max-width: 56vw; }
+        .hero-badge { font-size: 12.5px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ================= Landing ================= -->
+    <div id="landingView" class="landing-wrap">
+      <div class="landing-inner">
+        <header class="landing-nav">
+          <div class="landing-brand">
+            <div class="brand-mark">
+              <img src="assets/logo.png" alt="شعار مُؤجِّر" />
+            </div>
+            <div>
+              <div class="bname">مُؤجِّر</div>
+              <div class="bsub">تطبيق إدارة العقارات</div>
+            </div>
+          </div>
+          <nav class="landing-links" aria-label="روابط الصفحة">
+            <a href="#features">المميزات</a>
+            <a href="#integration">التكامل مع مدعوم</a>
+            <a href="#verify">التحقق من الفواتير</a>
+            <button type="button" class="btn btn-primary" data-go-login>تسجيل الدخول</button>
+          </nav>
+        </header>
+
+        <section class="hero">
+          <div>
+            <span class="hero-badge">إدارة عقارات وإيجارات — في تطبيق واحد</span>
+            <h1>أدِر عقاراتك ومستأجريك وتحصيلك <span class="accent">من مكان واحد</span></h1>
+            <p class="lead">مُؤجِّر هو تطبيق إدارة العقارات لأصحاب الشقق والوحدات المؤجَّرة: نظّم وحداتك ومستأجريك، تابع فترات الإيجار والدفعات أولًا بأول، وأصدر إيصالات رسمية برقم ورمز QR يمكن التحقق منها في أي وقت — وكل ذلك بحسابك في منصة مدعوم.</p>
+            <div class="hero-ctas">
+              <button type="button" class="btn btn-primary" data-go-login>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+                الدخول بحساب مدعوم
+              </button>
+              <a class="btn btn-outline" href="#verify">كيف تتحقق من فاتورة؟</a>
+            </div>
+            <ul class="hero-points">
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>حساب واحد:</strong> تسجيل الدخول هنا يتم بحساب مدعوم نفسه — بلا حسابات إضافية.</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>إيصالات موثّقة:</strong> كل دفعة مؤكدة يصدر لها إيصال برقم رسمي وملف PDF.</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>بياناتك الحقيقية فقط:</strong> التحقق والتحميل والتقارير تُقرأ من سجلات حسابك مباشرة.</span></li>
+            </ul>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-main">
+              <div class="mock-head">
+                <div>
+                  <div class="mt">لوحة إدارة العقارات</div>
+                  <div class="ms">وحداتك ومستأجريك وتحصيلك في نظرة واحدة</div>
+                </div>
+                <span class="mock-live">مُؤجِّر</span>
+              </div>
+              <div class="mock-stats">
+                <div class="mock-stat"><div class="k">الوحدات المؤجَّرة</div><div class="bar"><i style="width:78%"></i></div></div>
+                <div class="mock-stat"><div class="k">تحصيل هذا الشهر</div><div class="bar"><i style="width:64%"></i></div></div>
+                <div class="mock-stat"><div class="k">دفعات بانتظار التأكيد</div><div class="bar"><i style="width:26%"></i></div></div>
+              </div>
+              <div class="mock-row">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg></span>
+                <div style="flex:1 1 auto;min-width:0"><div class="rt">وحدات ومستأجرون</div><div class="rs">شقق، مستأجرون، وفترات إيجار منظمة</div></div>
+                <span class="badge badge-confirmed">مُدارة</span>
+              </div>
+              <div class="mock-row">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
+                <div style="flex:1 1 auto;min-width:0"><div class="rt">متابعة الدفعات</div><div class="rs">اكتشاف دفعات البنوك والمحافظ وتأكيدها</div></div>
+                <div class="bar"><i style="width:58%"></i></div>
+              </div>
+              <div class="mock-row">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 13v3"/><path d="M12 9v7"/><path d="M17 5v11"/></svg></span>
+                <div style="flex:1 1 auto;min-width:0"><div class="rt">تقارير الفواتير</div><div class="rs">ملخص التحصيل حسب الشهر وقابل للتحميل</div></div>
+                <span class="badge badge-confirmed">جاهز</span>
+              </div>
+            </div>
+            <div class="mock-receipt">
+              <div class="qr"><i></i><i class="off"></i><i></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i><i></i><i></i><i class="off"></i><i></i><i class="off"></i><i></i><i></i><i class="off"></i></div>
+              <div>
+                <div class="qt">إيصال يمكن التحقق منه</div>
+                <div class="qs">امسح رمز QR على الإيصال أو أدخل رقمه هنا للتأكد من صحته وحالته.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="landing-section" id="features">
+          <h2>إدارة عقارات متكاملة لأصحاب الإيجارات</h2>
+          <p class="sec-desc">من تسجيل الوحدة والمستأجر، إلى متابعة كل دفعة حتى تأكيدها وإصدار إيصالها — سير عمل واحد واضح بدل الجداول والمتابعة اليدوية.</p>
+          <div class="feature-grid">
+            <article class="feature">
+              <div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 10h.01"/><path d="M15 10h.01"/></svg></div>
+              <h3>الوحدات والمستأجرون</h3>
+              <p>سجّل شققك ووحداتك واربط كل وحدة بمستأجرها وفترة إيجارها، وكل بيانات عقاراتك في مكان واحد منظم.</p>
+            </article>
+            <article class="feature">
+              <div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></div>
+              <h3>متابعة التحصيل</h3>
+              <p>الدفعات الواردة من إشعارات البنوك والمحافظ تُكتشف وتُسجَّل، وتبقى بانتظار تأكيدك قبل أن تُحتسب محصّلة.</p>
+            </article>
+            <article class="feature">
+              <div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></div>
+              <h3>إيصالات رسمية</h3>
+              <p>عند تأكيد أي دفعة يصدر إيصال PDF برقم رسمي ورمز QR، يستطيع المستأجر الاحتفاظ به والتحقق منه لاحقًا.</p>
+            </article>
+            <article class="feature">
+              <div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 13v3"/><path d="M12 9v7"/><path d="M17 5v11"/></svg></div>
+              <h3>تقارير واضحة</h3>
+              <p>ملخص فواتيرك وتحصيلك حسب الشهر — إجمالي السجلات والمؤكد والمحصّل — مع تحميل التقرير كملف CSV.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="landing-section" id="integration">
+          <div class="integration">
+            <div>
+              <h2>مُؤجِّر يعمل بالتكامل مع مدعوم</h2>
+              <p class="sec-desc">مُؤجِّر ليس حسابًا منفصلًا: هو تطبيق إدارة العقارات المرتبط بمنصة مدعوم، فتدخل إليه بنفس حسابك، وتفعيله وإدارته يمران عبر مدعوم.</p>
+              <ul class="int-points">
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>دخول موحّد:</strong> نفس البريد وكلمة المرور الخاصة بحسابك في مدعوم — لا تسجيل جديد ولا كلمة مرور إضافية.</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>تفعيل من مدعوم:</strong> وصولك إلى بيانات الفواتير هنا يتبع تفعيل تطبيق مُؤجِّر على حسابك في مدعوم.</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong>بيانات مترابطة:</strong> بمجرد الدخول، تُفتح جلسة آمنة على بيانات عقاراتك وفواتيرك في مُؤجِّر مباشرة.</span></li>
+              </ul>
+            </div>
+            <ol class="steps">
+              <li><span class="n num">1</span><div><div class="st">حسابك في مدعوم</div><div class="sd">استخدم حساب مدعوم الحالي الخاص بك، أو أنشئ حسابًا من منصة مدعوم أولًا.</div></div></li>
+              <li><span class="n num">2</span><div><div class="st">فعّل تطبيق مُؤجِّر</div><div class="sd">فعّل الوصول إلى تطبيق إدارة العقارات من حسابك في مدعوم.</div></div></li>
+              <li><span class="n num">3</span><div><div class="st">سجّل الدخول من هنا</div><div class="sd">أدخل بريد وكلمة مرور مدعوم في صفحة الدخول، وسيتم فتح بيانات مُؤجِّر الخاصة بك.</div></div></li>
+              <li><span class="n num">4</span><div><div class="st">تحقق وحمّل وتابع</div><div class="sd">تحقق من أي فاتورة، حمّل إيصالًا معينًا، أو اطّلع على تقرير فواتيرك كاملًا.</div></div></li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="landing-section" id="verify">
+          <h2>صفحة التحقق من الفواتير</h2>
+          <p class="sec-desc">هذه الصفحة هي بوابة التحقق الرسمية لإيصالات مُؤجِّر. بعد تسجيل الدخول بحساب مدعوم يمكنك:</p>
+          <div class="verify-cards">
+            <article class="verify-card">
+              <h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>التحقق من فاتورة</h3>
+              <p>أدخل رقم الإيصال أو الرقم المرجعي للدفعة، واعرف فورًا حالتها: مؤكدة، بانتظار التأكيد، أو غير موجودة.</p>
+            </article>
+            <article class="verify-card">
+              <h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>تحميل فاتورة معينة</h3>
+              <p>ابحث برقم الإيصال أو اسم المستأجر أو الشقة، وحمّل ملف PDF للإيصال المؤكد أو نسخة من بيانات الفاتورة.</p>
+            </article>
+            <article class="verify-card">
+              <h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 13v3"/><path d="M12 9v7"/><path d="M17 5v11"/></svg>تقرير الفواتير</h3>
+              <p>ملخص شامل لسجلات الدفع والتحصيل حسب الشهر، مع إمكانية تحميل التقرير كاملًا كملف CSV.</p>
+            </article>
+          </div>
+          <div class="landing-cta-row">
+            <button type="button" class="btn btn-primary" data-go-login>تسجيل الدخول بحساب مدعوم</button>
+            <a class="btn btn-outline" href="#integration">اعرف أكثر عن التكامل مع مدعوم</a>
+          </div>
+        </section>
+
+        <footer class="landing-foot">
+          <span class="foot-brand"><img class="foot-logo" src="assets/logo.png" alt="" />مُؤجِّر — تطبيق إدارة العقارات</span>
+          <span>يعمل بالتكامل مع منصة مدعوم · التحقق من الفواتير والإيصالات</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ================= Login ================= -->
+    <div id="loginView" class="login-wrap hidden">
+      <form id="loginForm" class="login-card" autocomplete="on" novalidate>
+        <div class="brand-mark">
+          <img src="assets/logo.png" alt="شعار مُؤجِّر" />
+        </div>
+        <h1>التحقق من الفواتير</h1>
+        <p class="sub">سجّل الدخول بحساب مدعوم الخاص بك للتحقق من فاتورة، أو تحميل فاتورة معينة، أو الاطلاع على تقرير الفواتير.</p>
+
+        <div id="loginAlert" class="alert alert-error hidden" role="alert"></div>
+        <div id="loginOk" class="alert alert-ok hidden" role="status"></div>
+
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" dir="ltr" autocomplete="username" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="password">كلمة المرور</label>
+          <div class="pass-row">
+            <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+            <button type="button" class="eye-btn" id="togglePass" aria-label="إظهار كلمة المرور">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="loginBtn">تسجيل الدخول</button>
+        <div class="login-foot">
+          <button type="button" class="link-btn" id="forgotBtn">نسيت كلمة المرور؟</button>
+          <button type="button" class="link-btn" id="backToLanding">العودة للصفحة الرئيسية</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ================= Not enabled ================= -->
+    <div id="blockedView" class="login-wrap hidden">
+      <div class="login-card">
+        <div class="brand-mark">
+          <img src="assets/logo.png" alt="شعار مُؤجِّر" />
+        </div>
+        <h1 style="font-size:23px">الحساب غير مفعّل لتطبيق مُؤجِّر</h1>
+        <p class="sub">تم تسجيل دخولك بحساب مدعوم بنجاح، لكن هذا الحساب غير مفعّل عليه الوصول إلى بيانات الفواتير والإيصالات في تطبيق إدارة العقارات. فعّل التطبيق من حسابك في مدعوم ثم أعد تسجيل الدخول.</p>
+        <p class="sub" id="blockedEmail" style="font-weight:600"></p>
+        <button type="button" class="btn btn-primary" id="blockedLogout">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <!-- ================= App ================= -->
+    <div id="appView" class="app-wrap hidden">
+      <div class="topbar">
+        <div class="who">
+          <div class="avatar" id="avatarLetter">م</div>
+          <div>
+            <div class="email num" id="userEmail" dir="ltr" style="text-align:right"></div>
+            <div class="role">حساب مدعوم — بيانات مُؤجِّر</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" id="logoutBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          تسجيل الخروج
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="أقسام الفواتير">
+        <button type="button" class="tab active" data-tab="verify" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          التحقق من فاتورة
+        </button>
+        <button type="button" class="tab" data-tab="download" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          تحميل فاتورة
+        </button>
+        <button type="button" class="tab" data-tab="report" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 13v3"/><path d="M12 9v7"/><path d="M17 5v11"/></svg>
+          تقرير الفواتير
+        </button>
+      </nav>
+
+      <!-- Verify -->
+      <section id="panel-verify" class="panel" role="tabpanel">
+        <h2>التحقق من فاتورة</h2>
+        <p class="desc">أدخل رقم الإيصال كما هو مكتوب على الفاتورة (مثال: <span class="num" dir="ltr">RCP-2026-0001</span>) أو الرقم المرجعي للدفعة، وسيتم التحقق منه من سجلات حسابك مباشرة.</p>
+        <form id="verifyForm" class="search-row">
+          <input id="verifyInput" type="text" placeholder="رقم الإيصال أو الرقم المرجعي" aria-label="رقم الإيصال أو الرقم المرجعي" />
+          <button type="submit" class="btn btn-primary" id="verifyBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            تحقق
+          </button>
+        </form>
+        <div id="verifyResult"></div>
+      </section>
+
+      <!-- Download -->
+      <section id="panel-download" class="panel hidden" role="tabpanel">
+        <h2>تحميل فاتورة معينة</h2>
+        <p class="desc">كل فواتير وإيصالات حسابك المؤكدة وغير المؤكدة. حمّل ملف PDF للإيصال المؤكد، أو ابحث برقم الإيصال أو اسم المستأجر أو رقم الشقة.</p>
+        <div class="search-row">
+          <input id="dlSearch" type="search" placeholder="ابحث برقم الإيصال، المستأجر، الشقة…" aria-label="بحث في الفواتير" />
+        </div>
+        <div id="dlBody"></div>
+      </section>
+
+      <!-- Report -->
+      <section id="panel-report" class="panel hidden" role="tabpanel">
+        <h2>تقرير الفواتير</h2>
+        <p class="desc">ملخص فواتير وإيصالات حسابك من سجلات الدفع الفعلية، مع إمكانية تحميل التقرير كملف CSV.</p>
+        <div id="reportBody"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <script>
+      'use strict';
+      /* ================================================================
+         الاتصال بمشروعين حقيقيين — بنفس تدفق تطبيق مُؤجِّر:
+         1) مصادقة على منصة مدعوم (srnelrdpqkcntbgudyto)
+         2) تبادل التوكن عبر aqar-auth على المنصة → token_hash من عقار
+         3) verifyOtp على مشروع عقار (ljresvbkdacagxzbzrut) → جلسة عقار
+         4) قراءة aqar.payment_records بجلسة عقار (RLS: سجلات المالك فقط)
+         المفاتيح أدناه عامة (publishable) كما في تطبيق مُؤجِّر، والحماية
+         الفعلية من RLS. الجلسة تُحفظ في الذاكرة فقط أثناء فتح الصفحة.
+         ================================================================ */
+      var PLATFORM_URL = 'https://srnelrdpqkcntbgudyto.supabase.co';
+      var PLATFORM_ANON = 'sb_publishable_0pvB8_xD0txjdJBkYqXMyg__jKMw71W';
+      var AQAR_URL = 'https://ljresvbkdacagxzbzrut.supabase.co';
+      var AQAR_ANON = 'sb_publishable_eiP2eUi8ecDpit04KqpB_g_fH2rAdr0';
+      var EXCHANGE_URL = PLATFORM_URL + '/functions/v1/aqar-auth/exchange';
+      var RECEIPTS_BUCKET = 'aqar-receipts';
+
+      var state = {
+        email: '', aqarToken: '', refreshToken: '', appUserId: '',
+        records: [], apartments: {}, tenants: {},
+        receiptCol: true, loaded: false, loading: false
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function toast(msg) {
+        var t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+        clearTimeout(toast._h); toast._h = setTimeout(function () { t.classList.add('hidden'); }, 4200);
+      }
+      function fmtMoney(n, cur) {
+        var v = Number(n || 0);
+        var s = v.toLocaleString('ar-EG', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+        return s + ' ' + (cur === 'EGP' || !cur ? 'ج.م' : esc(cur));
+      }
+      function fmtDate(iso, withTime) {
+        if (!iso) return '—';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '—';
+        var opts = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Cairo' };
+        if (withTime) { opts.hour = '2-digit'; opts.minute = '2-digit'; }
+        try { return new Intl.DateTimeFormat('ar-EG', opts).format(d); } catch (e) { return d.toLocaleDateString(); }
+      }
+      function fmtPeriod(p) {
+        if (!p) return '—';
+        var m = /^(\d{4})-(\d{2})$/.exec(p);
+        if (!m) return esc(p);
+        var d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+        try { return new Intl.DateTimeFormat('ar-EG', { year: 'numeric', month: 'long' }).format(d); }
+        catch (e) { return esc(p); }
+      }
+      var STATUS = {
+        confirmed: { label: 'مؤكدة', cls: 'badge-confirmed' },
+        detected: { label: 'بانتظار التأكيد', cls: 'badge-detected' },
+        rejected: { label: 'مرفوضة', cls: 'badge-rejected' }
+      };
+      function statusBadge(st) {
+        var s = STATUS[st] || { label: st || '—', cls: 'badge-detected' };
+        return '<span class="badge ' + s.cls + '">' + esc(s.label) + '</span>';
+      }
+      function aptLabel(r) {
+        var a = r.apartment_id ? state.apartments[r.apartment_id] : null;
+        return a ? ('شقة ' + a.apartment_number) : '—';
+      }
+      function tenantLabel(r) {
+        var t = r.tenant_id ? state.tenants[r.tenant_id] : null;
+        if (!t && r.apartment_id) {
+          for (var k in state.tenants) { if (state.tenants[k].apartment_id === r.apartment_id) { t = state.tenants[k]; break; } }
+        }
+        return t ? t.full_name : (r.sender_hint ? String(r.sender_hint) : '—');
+      }
+      function receiptNo(r) { return state.receiptCol && r.receipt_number ? r.receipt_number : null; }
+      function pdfUrl(r) {
+        var no = receiptNo(r);
+        if (!no || !state.appUserId) return null;
+        return AQAR_URL + '/storage/v1/object/public/' + RECEIPTS_BUCKET + '/' +
+          encodeURIComponent(state.appUserId) + '/' + encodeURIComponent(no) + '.pdf';
+      }
+
+      function fetchT(url, opts, ms) {
+        opts = opts || {}; ms = ms || 20000;
+        var c = new AbortController();
+        var h = setTimeout(function () { c.abort(); }, ms);
+        opts.signal = c.signal;
+        return fetch(url, opts).finally(function () { clearTimeout(h); });
+      }
+
+      /* ---------------- تسجيل الدخول ---------------- */
+      function showLoginError(msg) {
+        var a = $('loginAlert');
+        a.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>' + esc(msg) + '</span>';
+        a.classList.remove('hidden');
+      }
+      function hideLoginMsgs() { $('loginAlert').classList.add('hidden'); $('loginOk').classList.add('hidden'); }
+
+      function setLoginBusy(busy, label) {
+        var b = $('loginBtn');
+        b.disabled = busy;
+        b.innerHTML = busy
+          ? '<span class="spinner"></span>' + esc(label || 'جارٍ تسجيل الدخول…')
+          : 'تسجيل الدخول';
+      }
+
+      async function platformSignIn(email, password) {
+        var res = await fetchT(PLATFORM_URL + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { apikey: PLATFORM_ANON, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          var msg = String(data.error_description || data.msg || data.error || '');
+          if (/invalid login credentials/i.test(msg)) throw new Error('بيانات الدخول غير صحيحة — تأكد من البريد وكلمة المرور');
+          if (/email not confirmed/i.test(msg)) throw new Error('لم يتم تأكيد البريد الإلكتروني بعد');
+          throw new Error(msg || 'تعذّر تسجيل الدخول إلى مدعوم');
+        }
+        if (!data.access_token) throw new Error('رد غير متوقّع من منصة مدعوم');
+        return data.access_token;
+      }
+
+      async function exchangeSession(platformToken) {
+        var res = await fetchT(EXCHANGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ platform_access_token: platformToken })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(String(data.error || ('فشل تبادل الجلسة (' + res.status + ')')));
+        if (!data.token_hash || !data.email) throw new Error('رد غير مكتمل من خادم التطبيق');
+        return data;
+      }
+
+      async function verifyOtpOnAqar(tokenHash) {
+        var res = await fetchT(AQAR_URL + '/auth/v1/verify', {
+          method: 'POST',
+          headers: { apikey: AQAR_ANON, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token_hash: tokenHash, type: 'magiclink' })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.access_token) {
+          throw new Error(String(data.msg || data.error_description || 'تعذّر إنشاء جلسة عقار'));
+        }
+        return data;
+      }
+
+      /* ---------------- صفحة الهبوط / الدخول ---------------- */
+      function showLogin() {
+        $('landingView').classList.add('hidden');
+        $('blockedView').classList.add('hidden');
+        $('appView').classList.add('hidden');
+        $('loginView').classList.remove('hidden');
+        window.scrollTo(0, 0);
+        var e = $('email'); if (e) e.focus();
+      }
+      function showLanding() {
+        $('loginView').classList.add('hidden');
+        $('blockedView').classList.add('hidden');
+        $('appView').classList.add('hidden');
+        $('landingView').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll('[data-go-login]').forEach(function (b) {
+        b.addEventListener('click', showLogin);
+      });
+      $('backToLanding').addEventListener('click', showLanding);
+
+      $('loginForm').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        hideLoginMsgs();
+        var email = $('email').value.trim().toLowerCase();
+        var password = $('password').value;
+        if (!email || !password) { showLoginError('أدخل البريد الإلكتروني وكلمة المرور'); return; }
+        try {
+          setLoginBusy(true, 'جارٍ التحقق من حساب مدعوم…');
+          var pToken = await platformSignIn(email, password);
+          setLoginBusy(true, 'جارٍ فتح بيانات الفواتير…');
+          var ex = await exchangeSession(pToken);
+          var session = await verifyOtpOnAqar(ex.token_hash);
+          state.email = ex.email || email;
+          state.aqarToken = session.access_token;
+          state.refreshToken = session.refresh_token || '';
+          state.appUserId = ex.app_user_id || (session.user && session.user.id) || '';
+          setLoginBusy(false);
+          if (ex.has_access !== true) {
+            $('blockedEmail').textContent = state.email;
+            $('loginView').classList.add('hidden');
+            $('blockedView').classList.remove('hidden');
+            return;
+          }
+          enterApp();
+        } catch (err) {
+          setLoginBusy(false);
+          showLoginError(err && err.name === 'AbortError' ? 'انتهت مهلة الاتصال — حاول مرة أخرى' : (err.message || 'حدث خطأ غير متوقّع'));
+        }
+      });
+
+      $('togglePass').addEventListener('click', function () {
+        var p = $('password');
+        p.type = p.type === 'password' ? 'text' : 'password';
+        this.setAttribute('aria-label', p.type === 'password' ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور');
+      });
+
+      $('forgotBtn').addEventListener('click', async function () {
+        hideLoginMsgs();
+        var email = $('email').value.trim().toLowerCase();
+        if (!email) { showLoginError('اكتب بريدك الإلكتروني أولًا ثم اضغط «نسيت كلمة المرور؟»'); return; }
+        this.disabled = true;
+        try {
+          var res = await fetchT(PLATFORM_URL + '/auth/v1/recover', {
+            method: 'POST',
+            headers: { apikey: PLATFORM_ANON, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+          });
+          if (!res.ok) throw new Error('تعذّر إرسال رابط إعادة التعيين');
+          var ok = $('loginOk');
+          ok.textContent = 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني من منصة مدعوم.';
+          ok.classList.remove('hidden');
+        } catch (e) { showLoginError(e.message || 'تعذّر الاتصال بمنصة مدعوم'); }
+        this.disabled = false;
+      });
+
+      function logout() {
+        state = { email: '', aqarToken: '', refreshToken: '', appUserId: '', records: [], apartments: {}, tenants: {}, receiptCol: true, loaded: false, loading: false };
+        $('appView').classList.add('hidden');
+        $('blockedView').classList.add('hidden');
+        $('loginView').classList.add('hidden');
+        $('landingView').classList.remove('hidden');
+        window.scrollTo(0, 0);
+        $('password').value = '';
+        $('verifyResult').innerHTML = '';
+        $('verifyInput').value = '';
+      }
+      $('logoutBtn').addEventListener('click', logout);
+      $('blockedLogout').addEventListener('click', logout);
+
+      /* ---------------- قراءة البيانات الحقيقية ---------------- */
+      function aqarHeaders() {
+        return {
+          apikey: AQAR_ANON,
+          Authorization: 'Bearer ' + state.aqarToken,
+          'Accept-Profile': 'aqar',
+          Accept: 'application/json'
+        };
+      }
+      async function refreshSession() {
+        if (!state.refreshToken) return false;
+        try {
+          var res = await fetchT(AQAR_URL + '/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST',
+            headers: { apikey: AQAR_ANON, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: state.refreshToken })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.access_token) return false;
+          state.aqarToken = data.access_token;
+          state.refreshToken = data.refresh_token || state.refreshToken;
+          return true;
+        } catch (e) { return false; }
+      }
+      async function aqarGet(path, retry) {
+        var res = await fetchT(AQAR_URL + '/rest/v1/' + path, { headers: aqarHeaders() });
+        if (res.status === 401 && !retry && (await refreshSession())) return aqarGet(path, true);
+        var data = await res.json().catch(function () { return null; });
+        if (!res.ok) {
+          var err = new Error((data && (data.message || data.hint)) || ('خطأ من الخادم (' + res.status + ')'));
+          err.code = data && data.code; err.details = data && data.details; err.raw = data;
+          throw err;
+        }
+        return data;
+      }
+
+      var SELECT_FULL = 'id,amount,currency,period,status,source,source_app,sender_hint,reference,apartment_id,tenant_id,detected_at,confirmed_at,created_at,receipt_number';
+      var SELECT_BASE = 'id,amount,currency,period,status,source,source_app,sender_hint,reference,apartment_id,tenant_id,detected_at,confirmed_at,created_at';
+
+      async function loadData() {
+        state.loading = true;
+        renderDownloads(); renderReport();
+        try {
+          var rows;
+          try {
+            rows = await aqarGet('payment_records?select=' + SELECT_FULL + '&order=detected_at.desc&limit=500');
+          } catch (e1) {
+            // عمود receipt_number يُضاف بترحيل 1.1.9 — إن لم يكن مطبّقًا بعد نقرأ بدونه
+            if (e1.code === '42703' || /receipt_number/.test(String(e1.details || '') + String(e1.message || ''))) {
+              state.receiptCol = false;
+              rows = await aqarGet('payment_records?select=' + SELECT_BASE + '&order=detected_at.desc&limit=500');
+            } else { throw e1; }
+          }
+          state.records = Array.isArray(rows) ? rows : [];
+          // إثراء بأسماء الشقق والمستأجرين (فشلها لا يوقف الصفحة)
+          try {
+            var apts = await aqarGet('apartments?select=id,apartment_number&limit=1000');
+            (apts || []).forEach(function (a) { state.apartments[a.id] = a; });
+          } catch (e2) { /* تجاهل */ }
+          try {
+            var tens = await aqarGet('tenants?select=id,full_name,apartment_id&limit=1000');
+            (tens || []).forEach(function (t) { state.tenants[t.id] = t; });
+          } catch (e3) { /* تجاهل */ }
+          state.loaded = true;
+        } catch (err) {
+          state.loaded = false;
+          state.loadError = err.message || 'تعذّر تحميل البيانات';
+        }
+        state.loading = false;
+        renderDownloads(); renderReport();
+      }
+
+      function enterApp() {
+        $('landingView').classList.add('hidden');
+        $('loginView').classList.add('hidden');
+        $('blockedView').classList.add('hidden');
+        $('appView').classList.remove('hidden');
+        window.scrollTo(0, 0);
+        $('userEmail').textContent = state.email;
+        $('avatarLetter').textContent = (state.email || 'م').trim().charAt(0).toUpperCase();
+        loadData();
+      }
+
+      /* ---------------- التبويبات ---------------- */
+      document.querySelectorAll('.tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.tab').forEach(function (t) {
+            t.classList.toggle('active', t === tab);
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
+          ['verify', 'download', 'report'].forEach(function (k) {
+            $('panel-' + k).classList.toggle('hidden', k !== tab.dataset.tab);
+          });
+        });
+      });
+
+      /* ---------------- التحقق ---------------- */
+      function detailsHtml(r, showActions) {
+        var no = receiptNo(r);
+        var cells = '';
+        cells += '<div class="cell"><dt>رقم الإيصال</dt><dd class="num" dir="ltr" style="text-align:right">' + (no ? esc(no) : 'لم يُصدر بعد') + '</dd></div>';
+        cells += '<div class="cell"><dt>الحالة</dt><dd>' + statusBadge(r.status) + '</dd></div>';
+        cells += '<div class="cell"><dt>المبلغ</dt><dd class="num">' + fmtMoney(r.amount, r.currency) + '</dd></div>';
+        cells += '<div class="cell"><dt>فترة الإيجار</dt><dd>' + fmtPeriod(r.period) + '</dd></div>';
+        cells += '<div class="cell"><dt>المستأجر</dt><dd>' + esc(tenantLabel(r)) + '</dd></div>';
+        cells += '<div class="cell"><dt>الشقة</dt><dd>' + esc(aptLabel(r)) + '</dd></div>';
+        cells += '<div class="cell"><dt>تاريخ الاكتشاف / التسجيل</dt><dd>' + fmtDate(r.detected_at || r.created_at, true) + '</dd></div>';
+        cells += '<div class="cell"><dt>تاريخ التأكيد</dt><dd>' + (r.confirmed_at ? fmtDate(r.confirmed_at, true) : '—') + '</dd></div>';
+        if (r.reference) cells += '<div class="cell wide"><dt>الرقم المرجعي للدفعة</dt><dd class="num" dir="ltr" style="text-align:right">' + esc(r.reference) + '</dd></div>';
+        cells += '<div class="cell wide"><dt>مصدر التسجيل</dt><dd>' + (r.source === 'notification' ? 'إشعار تطبيق بنك / محفظة' + (r.source_app ? ' — ' + esc(r.source_app) : '') : 'إدخال يدوي من التطبيق') + '</dd></div>';
+        var h = '<div class="details"><dl>' + cells + '</dl></div>';
+        if (showActions) {
+          h += '<div class="actions-row">' + downloadButtons(r, 'verify') + '</div>';
+        }
+        return h;
+      }
+
+      function downloadButtons(r, ctx) {
+        var no = receiptNo(r);
+        var h = '';
+        if (r.status === 'confirmed' && no) {
+          h += '<button type="button" class="btn btn-primary" data-pdf="' + esc(r.id) + '" style="width:auto">'
+            + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>'
+            + 'تحميل PDF الإيصال</button>';
+        }
+        h += '<button type="button" class="btn btn-ghost" data-copy="' + esc(r.id) + '">'
+          + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>'
+          + 'تحميل نسخة بيانات الفاتورة</button>';
+        return h;
+      }
+
+      function bindRecordButtons(container) {
+        container.querySelectorAll('[data-pdf]').forEach(function (b) {
+          b.addEventListener('click', function () { openPdf(b.getAttribute('data-pdf'), b); });
+        });
+        container.querySelectorAll('[data-copy]').forEach(function (b) {
+          b.addEventListener('click', function () { downloadDataCopy(b.getAttribute('data-copy')); });
+        });
+      }
+
+      async function openPdf(id, btn) {
+        var r = state.records.filter(function (x) { return x.id === id; })[0];
+        if (!r) return;
+        var url = pdfUrl(r);
+        if (!url) { toast('رقم الإيصال غير متاح لهذا السجل بعد'); return; }
+        var old = btn.innerHTML;
+        btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>جارٍ التحقق من الملف…';
+        try {
+          var res = await fetchT(url, { method: 'HEAD' }, 12000);
+          if (res.ok) { window.open(url, '_blank', 'noopener'); }
+          else { toast('ملف PDF لهذا الإيصال لم يُرفع بعد من التطبيق — يمكنك تحميل نسخة بيانات الفاتورة بدلًا منه'); }
+        } catch (e) { toast('تعذّر الوصول إلى ملف الإيصال الآن — حاول مرة أخرى'); }
+        btn.disabled = false; btn.innerHTML = old;
+      }
+
+      function downloadDataCopy(id) {
+        var r = state.records.filter(function (x) { return x.id === id; })[0];
+        if (!r) return;
+        var no = receiptNo(r) || 'بدون-رقم-إيصال';
+        var lines = [
+          'فاتورة / إيصال دفع — تطبيق مُؤجِّر لإدارة العقارات',
+          '==========================================',
+          'رقم الإيصال: ' + (receiptNo(r) || 'لم يُصدر بعد'),
+          'الحالة: ' + (STATUS[r.status] ? STATUS[r.status].label : r.status),
+          'المبلغ: ' + fmtMoney(r.amount, r.currency),
+          'فترة الإيجار: ' + fmtPeriod(r.period),
+          'المستأجر: ' + tenantLabel(r),
+          'الشقة: ' + aptLabel(r),
+          'تاريخ التسجيل: ' + fmtDate(r.detected_at || r.created_at, true),
+          'تاريخ التأكيد: ' + (r.confirmed_at ? fmtDate(r.confirmed_at, true) : '—'),
+          'الرقم المرجعي: ' + (r.reference || '—'),
+          'حساب المالك: ' + state.email
+        ];
+        var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'invoice-' + no + '.txt';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+
+      $('verifyForm').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var q = $('verifyInput').value.trim();
+        var box = $('verifyResult');
+        if (!q) { box.innerHTML = '<div class="verdict warn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><div><div class="vt">أدخل رقم الإيصال أولًا</div><div class="vd">اكتب رقم الإيصال كما يظهر على الفاتورة، أو الرقم المرجعي للدفعة.</div></div></div>'; return; }
+        var btn = $('verifyBtn');
+        btn.disabled = true;
+        box.innerHTML = '<div class="loading-box"><span class="spinner dark"></span>جارٍ التحقق من سجلات حسابك…</div>';
+        try {
+          var found = null;
+          // بحث خادمي دقيق برقم الإيصال أولًا (يشمل ما يتجاوز حد القائمة)
+          if (state.receiptCol && /^RCP-\d{4}-\d{4}$/i.test(q)) {
+            var rows = await aqarGet('payment_records?select=' + SELECT_FULL + '&receipt_number=eq.' + encodeURIComponent(q.toUpperCase()) + '&limit=1');
+            if (rows && rows.length) found = rows[0];
+          }
+          if (!found) {
+            var rows2 = await aqarGet('payment_records?select=' + (state.receiptCol ? SELECT_FULL : SELECT_BASE) + '&reference=eq.' + encodeURIComponent(q) + '&limit=1');
+            if (rows2 && rows2.length) found = rows2[0];
+          }
+          if (!found && /^[0-9a-f-]{36}$/i.test(q)) {
+            var rows3 = await aqarGet('payment_records?select=' + (state.receiptCol ? SELECT_FULL : SELECT_BASE) + '&id=eq.' + encodeURIComponent(q) + '&limit=1');
+            if (rows3 && rows3.length) found = rows3[0];
+          }
+          if (!found) {
+            box.innerHTML = '<div class="verdict bad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><div><div class="vt">الفاتورة غير موجودة</div><div class="vd">لا يوجد سجل مطابق لـ «' + esc(q) + '» في فواتير حسابك. تأكد من كتابة الرقم كما هو على الفاتورة تمامًا، وأن الفاتورة صادرة من هذا الحساب.</div></div></div>';
+            return;
+          }
+          // حدّث النسخة المحلية بهذا السجل
+          var ix = state.records.findIndex(function (x) { return x.id === found.id; });
+          if (ix >= 0) state.records[ix] = found; else state.records.unshift(found);
+          var head;
+          if (found.status === 'confirmed') {
+            head = '<div class="verdict ok"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><div><div class="vt">فاتورة صحيحة ومؤكدة</div><div class="vd">هذا السجل موجود في حسابك بحالة «مؤكدة» — تم تأكيد استلام المبلغ.</div></div></div>';
+          } else if (found.status === 'rejected') {
+            head = '<div class="verdict bad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><div><div class="vt">السجل موجود لكنه مرفوض</div><div class="vd">تم العثور على السجل في حسابك، لكن حالته «مرفوضة» — لا يُعد إيصالًا ساريًا.</div></div></div>';
+          } else {
+            head = '<div class="verdict warn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><div class="vt">السجل موجود وبانتظار التأكيد</div><div class="vd">تم العثور على السجل في حسابك، لكنه لم يُؤكَّد بعد من التطبيق — رقم الإيصال يُصدر وقت التأكيد.</div></div></div>';
+          }
+          box.innerHTML = head + detailsHtml(found, true);
+          bindRecordButtons(box);
+          renderDownloads();
+        } catch (err) {
+          box.innerHTML = '<div class="verdict bad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><div><div class="vt">تعذّر إتمام التحقق</div><div class="vd">' + esc(err.message || 'حدث خطأ أثناء الاتصال بالخادم') + '</div></div></div>';
+        } finally { btn.disabled = false; }
+      });
+
+      /* ---------------- التحميل ---------------- */
+      function emptyHtml(title, text) {
+        return '<div class="empty"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></div>';
+      }
+      function loadErrorHtml() {
+        return '<div class="verdict bad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><div><div class="vt">تعذّر تحميل البيانات</div><div class="vd">' + esc(state.loadError || '') + '</div></div></div><div class="actions-row"><button type="button" class="btn btn-ghost" id="retryLoad">إعادة المحاولة</button></div>';
+      }
+      function bindRetry(scope) {
+        var b = scope.querySelector('#retryLoad');
+        if (b) b.addEventListener('click', loadData);
+      }
+
+      function renderDownloads() {
+        var body = $('dlBody');
+        if (!body) return;
+        if (state.loading) { body.innerHTML = '<div class="loading-box"><span class="spinner dark"></span>جارٍ تحميل فواتير حسابك…</div>'; return; }
+        if (!state.loaded) { body.innerHTML = loadErrorHtml(); bindRetry(body); return; }
+        if (!state.records.length) {
+          body.innerHTML = emptyHtml('لا توجد فواتير بعد', 'لا توجد أي سجلات دفع أو إيصالات مسجلة في حسابك حتى الآن. عند تأكيد أول دفعة من تطبيق مُؤجِّر ستظهر فاتورتها هنا للتحقق والتحميل.');
+          return;
+        }
+        var q = ($('dlSearch').value || '').trim().toLowerCase();
+        var rows = state.records.filter(function (r) {
+          if (!q) return true;
+          var hay = [receiptNo(r) || '', r.reference || '', tenantLabel(r), aptLabel(r), fmtPeriod(r.period)].join(' ').toLowerCase();
+          return hay.indexOf(q) >= 0;
+        });
+        if (!rows.length) { body.innerHTML = emptyHtml('لا نتائج مطابقة', 'لا توجد فاتورة تطابق بحثك. جرّب رقم إيصال أو اسم مستأجر آخر.'); return; }
+        body.innerHTML = '<div class="rec-list">' + rows.map(function (r) {
+          var no = receiptNo(r);
+          return '<div class="rec"><div class="main"><div class="rno">' +
+            (no ? '<span class="num" dir="ltr">' + esc(no) + '</span>' : 'سجل دفع — بلا رقم إيصال بعد') +
+            '</div><div class="meta">' + esc(tenantLabel(r)) + ' · ' + esc(aptLabel(r)) + ' · ' + fmtPeriod(r.period) + ' · ' + fmtDate(r.detected_at || r.created_at) + '</div></div>' +
+            statusBadge(r.status) +
+            '<div class="amt num">' + fmtMoney(r.amount, r.currency) + '</div>' +
+            downloadButtons(r, 'list') + '</div>';
+        }).join('') + '</div>';
+        bindRecordButtons(body);
+      }
+      $('dlSearch').addEventListener('input', renderDownloads);
+
+      /* ---------------- التقرير ---------------- */
+      function renderReport() {
+        var body = $('reportBody');
+        if (!body) return;
+        if (state.loading) { body.innerHTML = '<div class="loading-box"><span class="spinner dark"></span>جارٍ تجهيز التقرير…</div>'; return; }
+        if (!state.loaded) { body.innerHTML = loadErrorHtml(); bindRetry(body); return; }
+        if (!state.records.length) {
+          body.innerHTML = emptyHtml('لا توجد بيانات للتقرير بعد', 'تقرير الفواتير يُبنى من سجلات الدفع الفعلية في حسابك، ولا توجد سجلات حتى الآن. سيظهر التقرير تلقائيًا بمجرد تسجيل أول دفعة.');
+          return;
+        }
+        var recs = state.records;
+        var confirmed = recs.filter(function (r) { return r.status === 'confirmed'; });
+        var detected = recs.filter(function (r) { return r.status === 'detected'; });
+        var rejected = recs.filter(function (r) { return r.status === 'rejected'; });
+        var sumConfirmed = confirmed.reduce(function (s, r) { return s + Number(r.amount || 0); }, 0);
+        var issued = recs.filter(function (r) { return receiptNo(r); }).length;
+
+        var byPeriod = {};
+        recs.forEach(function (r) {
+          var k = r.period || 'بدون فترة';
+          if (!byPeriod[k]) byPeriod[k] = { count: 0, confirmed: 0, total: 0, collected: 0 };
+          byPeriod[k].count++;
+          byPeriod[k].total += Number(r.amount || 0);
+          if (r.status === 'confirmed') { byPeriod[k].confirmed++; byPeriod[k].collected += Number(r.amount || 0); }
+        });
+        var periods = Object.keys(byPeriod).sort().reverse();
+
+        var h = '<div class="stats">'
+          + '<div class="stat"><div class="v num">' + recs.length.toLocaleString('ar-EG') + '</div><div class="k">إجمالي سجلات الدفع</div></div>'
+          + '<div class="stat"><div class="v num">' + confirmed.length.toLocaleString('ar-EG') + '</div><div class="k">فواتير مؤكدة (' + issued.toLocaleString('ar-EG') + ' برقم إيصال)</div></div>'
+          + '<div class="stat"><div class="v num">' + fmtMoney(sumConfirmed, 'EGP') + '</div><div class="k">إجمالي المحصّل المؤكد</div></div>'
+          + '<div class="stat"><div class="v num">' + detected.length.toLocaleString('ar-EG') + '</div><div class="k">بانتظار التأكيد · ' + rejected.length.toLocaleString('ar-EG') + ' مرفوضة</div></div>'
+          + '</div>';
+
+        h += '<div class="rep-head"><h3>التحصيل حسب الشهر</h3></div>';
+        if (periods.length) {
+          h += '<div class="table-scroll"><table><thead><tr><th>الشهر</th><th>عدد السجلات</th><th>المؤكدة</th><th>إجمالي المبالغ</th><th>المحصّل المؤكد</th></tr></thead><tbody>';
+          periods.forEach(function (p) {
+            var g = byPeriod[p];
+            h += '<tr><td data-label="الشهر">' + (p === 'بدون فترة' ? 'بدون فترة' : fmtPeriod(p)) + '</td><td class="num" data-label="عدد السجلات">' + g.count.toLocaleString('ar-EG') + '</td><td class="num" data-label="المؤكدة">' + g.confirmed.toLocaleString('ar-EG') + '</td><td class="num" data-label="إجمالي المبالغ">' + fmtMoney(g.total, 'EGP') + '</td><td class="num" data-label="المحصّل المؤكد">' + fmtMoney(g.collected, 'EGP') + '</td></tr>';
+          });
+          h += '</tbody></table></div>';
+        }
+
+        h += '<div class="rep-head"><h3>كل الفواتير والسجلات</h3><button type="button" class="btn btn-ghost" id="csvBtn">'
+          + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>'
+          + 'تحميل التقرير CSV</button></div>';
+        h += '<div class="table-scroll"><table><thead><tr><th>رقم الإيصال</th><th>المستأجر</th><th>الشقة</th><th>الفترة</th><th>المبلغ</th><th>الحالة</th><th>تاريخ التأكيد</th></tr></thead><tbody>';
+        recs.forEach(function (r) {
+          var no = receiptNo(r);
+          h += '<tr><td class="num" dir="ltr" style="text-align:right" data-label="رقم الإيصال">' + (no ? esc(no) : '—') + '</td><td data-label="المستأجر">' + esc(tenantLabel(r)) + '</td><td data-label="الشقة">' + esc(aptLabel(r)) + '</td><td data-label="الفترة">' + fmtPeriod(r.period) + '</td><td class="num" data-label="المبلغ">' + fmtMoney(r.amount, r.currency) + '</td><td data-label="الحالة">' + statusBadge(r.status) + '</td><td data-label="تاريخ التأكيد">' + (r.confirmed_at ? fmtDate(r.confirmed_at) : '—') + '</td></tr>';
+        });
+        h += '</tbody></table></div>';
+        body.innerHTML = h;
+        $('csvBtn').addEventListener('click', downloadCsv);
+      }
+
+      function downloadCsv() {
+        var head = ['رقم الإيصال', 'المستأجر', 'الشقة', 'الفترة', 'المبلغ', 'العملة', 'الحالة', 'الرقم المرجعي', 'تاريخ التسجيل', 'تاريخ التأكيد'];
+        function cell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+        var lines = [head.map(cell).join(',')];
+        state.records.forEach(function (r) {
+          lines.push([
+            receiptNo(r) || '', tenantLabel(r) === '—' ? '' : tenantLabel(r), aptLabel(r) === '—' ? '' : aptLabel(r),
+            r.period || '', Number(r.amount || 0), r.currency || 'EGP',
+            STATUS[r.status] ? STATUS[r.status].label : r.status, r.reference || '',
+            r.detected_at || r.created_at || '', r.confirmed_at || ''
+          ].map(cell).join(','));
+        });
+        var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'invoices-report.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+    </script>
+  </body>
+</html>
